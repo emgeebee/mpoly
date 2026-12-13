@@ -26,13 +26,6 @@ function Browser({ api, connected }) {
     }
   };
 
-  const handleItemClick = (item) => {
-    if (item.directory) {
-      setCurrentPath(item.directory);
-    } else if (item.file) {
-      api.add(item.file);
-    }
-  };
 
   const handleAddFolder = (directory) => {
     if (window.confirm(`Add all tracks from "${directory.split('/').pop()}" to playlist?`)) {
@@ -49,6 +42,38 @@ function Browser({ api, connected }) {
   const goHome = () => {
     setCurrentPath('');
   };
+
+
+const loadPlaylists = async () => {
+  try {
+    const data = await api.fetchPlaylists();
+    setItems(data.playlists || []);
+  } catch (error) {
+    console.error('Error fetching playlists:', error);
+  }
+};
+
+const handleItemClick = (item) => {
+  if (item.directory) {
+    setCurrentPath(item.directory);
+  } else if (item.file) {
+    api.add(item.file);
+  } else if (item.playlist) {
+    api.loadPlaylist(item.playlist);
+  }
+};
+
+useEffect(() => {
+  if (connected) {
+    if (currentPath === 'playlists') {
+      loadPlaylists();
+    } else {
+      loadPath(currentPath);
+    }
+  } else {
+    setItems([]);
+  }
+}, [currentPath, connected]);
 
   return (
     <div className="browser">

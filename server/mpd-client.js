@@ -184,6 +184,10 @@ export class MPDClient extends EventEmitter {
     return this.command('status');
   }
 
+  async listPlaylists() {
+    return this.command('listplaylists');
+  }  
+
   async currentSong() {
     return this.command('currentsong');
   }

@@ -169,7 +169,19 @@ function App() {
     browse: async (path = '') => {
       const response = await fetch(`${API_BASE}/api/browse?path=${encodeURIComponent(path)}`);
       return response.json();
-    }
+    },
+      // Existing methods...
+  fetchPlaylists: async () => {
+    const response = await fetch(`${API_BASE}/api/playlists`);
+    return response.json();
+  },
+  loadPlaylist: async (name) => {
+    await fetch(`${API_BASE}/api/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uri: name })
+    });
+  }
   };
 
   return (

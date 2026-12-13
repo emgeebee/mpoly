@@ -143,6 +143,15 @@ app.use('/api', (req, res, next) => {
   res.status(503).json({ error: `MPD unavailable at ${MPD_ADDRESS}` });
 });
 
+app.get('/api/playlists', async (req, res) => {
+  try {
+    const playlists = await mpdClient.listPlaylists();
+    res.json({ playlists: toList(playlists) });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
 function sendError(res, error) {
   res.status(isMPDConnected() ? 500 : 503).json({ error: error.message });
 }
