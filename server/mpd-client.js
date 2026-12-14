@@ -104,8 +104,8 @@ export class MPDClient extends EventEmitter {
       const key = line.substring(0, colonIndex).toLowerCase();
       const value = line.substring(colonIndex + 2);
 
-      // If we encounter 'file' or 'directory', it's a new item
-      if ((key === 'file' || key === 'directory') && Object.keys(currentItem).length > 0) {
+      // These fields start a new record in their respective MPD responses.
+      if (['file', 'directory', 'playlist'].includes(key) && Object.keys(currentItem).length > 0) {
         items.push(currentItem);
         currentItem = {};
       }
@@ -222,6 +222,10 @@ export class MPDClient extends EventEmitter {
 
   async add(uri) {
     return this.command('add', [uri]);
+  }
+
+  async loadPlaylist(name) {
+    return this.command('load', [name]);
   }
 
   async delete(pos) {
