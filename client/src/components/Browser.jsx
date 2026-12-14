@@ -6,19 +6,19 @@ function Browser({ api, connected }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (connected) {
-      loadPath(currentPath);
-    } else {
-      setItems([]);
-    }
-  }, [currentPath, connected]);
-
   const loadPath = async (path) => {
     setLoading(true);
     try {
-      const data = await api.browse(path);
-      setItems(data.items || []);
+      if (path === 'playlists') {
+        const data = await api.fetchPlaylists();
+        setItems(data.playlists || []);
+      } else {
+        const [browseData, playlistData] = await Promise.all([
+          api.browse(path),
+          path ? Promise.resolve({ playlists: [] }) : api.fetchPlaylists()
+        ]);
+        setItems([...(browseData.items || []), ...(playlistData.playlists || [])]);
+      }
     } catch (error) {
       console.error('Error browsing:', error);
     } finally {
@@ -44,15 +44,6 @@ function Browser({ api, connected }) {
   };
 
 
-const loadPlaylists = async () => {
-  try {
-    const data = await api.fetchPlaylists();
-    setItems(data.playlists || []);
-  } catch (error) {
-    console.error('Error fetching playlists:', error);
-  }
-};
-
 const handleItemClick = (item) => {
   if (item.directory) {
     setCurrentPath(item.directory);
@@ -65,11 +56,7 @@ const handleItemClick = (item) => {
 
 useEffect(() => {
   if (connected) {
-    if (currentPath === 'playlists') {
-      loadPlaylists();
-    } else {
-      loadPath(currentPath);
-    }
+    loadPath(currentPath);
   } else {
     setItems([]);
   }
@@ -107,14 +94,14 @@ useEffect(() => {
           items.map((item, index) => (
             <div 
               key={index}
-              className={`browser-item ${item.directory ? 'directory' : 'file'}`}
+              className={`browser-item ${item.playlist ? 'playlist' : item.directory ? 'directory' : 'file'}`}
             >
               <div className="item-content" onClick={() => handleItemClick(item)}>
                 <span className="item-icon">
-                  {item.directory ? '📁' : '🎵'}
+                  {item.directory ? '📁' : item.playlist ? '📃' : '🎵'}
                 </span>
                 <span className="item-name">
-                  {item.directory ? item.directory.split('/').pop() : 
+                  {item.directory ? item.directory.split('/').pop() : item.playlist ||
                    item.title || item.file?.split('/').pop() || 'Unknown'}
                 </span>
               </div>

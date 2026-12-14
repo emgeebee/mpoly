@@ -142,6 +142,15 @@
   box-shadow: 0 0 5px rgba(0, 255, 0, 0.2);
 }
 
+.browser-item.playlist {
+  border-left-color: #cc66ff;
+}
+
+.browser-item.playlist:hover {
+  background: #16001a;
+  box-shadow: 0 0 5px rgba(204, 102, 255, 0.2);
+}
+
 .item-content {
   display: flex;
   align-items: center;
@@ -169,6 +178,10 @@
 
 .browser-item.directory .item-name {
   color: #00cccc;
+}
+
+.browser-item.playlist .item-name {
+  color: #cc99ff;
 }
 
 .btn-add-folder {
