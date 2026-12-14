@@ -27,7 +27,7 @@ function Playlist({ playlist, status, api }) {
   };
 
   return (
-    <div className="playlist">
+    <div className="playlist-panel">
       <div className="playlist-header">
         <h2>Playlist ({playlist.length})</h2>
         <button onClick={api.clear} className="btn-clear">
