@@ -230,6 +230,16 @@ app.post('/api/add', async (req, res) => {
   }
 });
 
+app.post('/api/load-playlist', async (req, res) => {
+  try {
+    const { name } = req.body;
+    await mpdClient.loadPlaylist(name);
+    res.json({ success: true });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
 app.post('/api/delete', async (req, res) => {
   try {
     const { pos } = req.body;

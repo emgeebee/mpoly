@@ -176,10 +176,10 @@ function App() {
     return response.json();
   },
   loadPlaylist: async (name) => {
-    await fetch(`${API_BASE}/api/add`, {
+    await fetch(`${API_BASE}/api/load-playlist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uri: name })
+      body: JSON.stringify({ name })
     });
   }
   };
