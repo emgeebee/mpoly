@@ -8,7 +8,8 @@ Published as [`@emgeebee/mpoly`](https://www.npmjs.com/package/@emgeebee/mpoly) 
 
 - Browse your music library with folders first, then playlists and tracks, alphabetically within each group; trigger a library rescan
 - Playback control: play, pause, stop, next, previous, seek, volume
-- Playlist management: add, remove, clear
+- Queue management: add, remove, reorder, clear, and save as a named playlist
+- Load saved playlists into the queue and update a loaded playlist from the current queue
 - Real-time updates over WebSocket, with auto-reconnect to MPD
 - Runs anywhere Node.js 18+ runs: npx, Docker, or a Synology NAS
 
@@ -19,6 +20,11 @@ MPD_HOST=192.168.1.50 MPD_PORT=6600 npx @emgeebee/mpoly
 ```
 
 Open `http://localhost:3001`. The UI, REST API and WebSocket are all served from that one port.
+
+Loading a saved playlist appends its tracks to the queue. Use **Save new** to create a
+playlist from the entire queue, or **Update loaded** to replace the last playlist loaded
+or saved in this browser session with the entire queue. Updates require MPD support for
+the `save` command's `replace` mode; errors are shown without deleting the original.
 
 Or install globally:
 
@@ -101,6 +107,9 @@ The client can be pointed at a different backend at build time with `VITE_API_UR
 | POST   | `/api/previous`    | –                     |
 | POST   | `/api/clear`       | –                     |
 | POST   | `/api/add`         | `{ uri }`             |
+| GET    | `/api/playlists`   | –                     |
+| POST   | `/api/load-playlist` | `{ name }`          |
+| POST   | `/api/save-playlist` | `{ name, replace? }` |
 | POST   | `/api/delete`      | `{ pos }`             |
 | GET    | `/api/browse`      | `?path=`              |
 | POST   | `/api/update`      | –                     |

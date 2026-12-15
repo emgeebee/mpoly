@@ -17,6 +17,12 @@ function App() {
     playlist: []
   });
   const [ws, setWs] = useState(null);
+  const [loadedPlaylist, setLoadedPlaylist] = useState(null);
+  const [playlistsRevision, setPlaylistsRevision] = useState(0);
+
+  useEffect(() => {
+    if (!state.connected) setLoadedPlaylist(null);
+  }, [state.connected]);
 
   // Fetch initial state
   const fetchState = useCallback(async () => {
@@ -170,18 +176,31 @@ function App() {
       const response = await fetch(`${API_BASE}/api/browse?path=${encodeURIComponent(path)}`);
       return response.json();
     },
-      // Existing methods...
-  fetchPlaylists: async () => {
-    const response = await fetch(`${API_BASE}/api/playlists`);
-    return response.json();
-  },
-  loadPlaylist: async (name) => {
-    await fetch(`${API_BASE}/api/load-playlist`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name })
-    });
-  }
+    fetchPlaylists: async () => {
+      const response = await fetch(`${API_BASE}/api/playlists`);
+      return response.json();
+    },
+    loadPlaylist: async (name) => {
+      const response = await fetch(`${API_BASE}/api/load-playlist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load playlist');
+      setLoadedPlaylist(name);
+    },
+    savePlaylist: async (name, replace = false) => {
+      const response = await fetch(`${API_BASE}/api/save-playlist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, replace })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save playlist');
+      setLoadedPlaylist(name);
+      setPlaylistsRevision(revision => revision + 1);
+    }
   };
 
   return (
@@ -213,11 +232,13 @@ function App() {
         />
         
         <div className="bottom-section">
-          <Browser api={api} connected={state.connected} />
+          <Browser api={api} connected={state.connected} playlistsRevision={playlistsRevision} />
           <Playlist 
             playlist={state.playlist || []} 
             status={state.status}
             api={api}
+            connected={state.connected}
+            loadedPlaylist={loadedPlaylist}
           />
         </div>
       </div>

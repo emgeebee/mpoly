@@ -1,8 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Playlist.css';
 
-function Playlist({ playlist, status, api }) {
+function Playlist({ playlist, status, api, connected, loadedPlaylist }) {
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const currentSongPos = parseInt(status?.song || -1);
+
+  const handleSave = async (playlistName, replace) => {
+    if (replace && !window.confirm(`Replace "${playlistName}" with the entire current queue?`)) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      await api.savePlaylist(playlistName, replace);
+      if (!replace) setName('');
+    } catch (error) {
+      setSaveError(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handlePlay = (index) => {
     api.play(index);
@@ -34,6 +51,21 @@ function Playlist({ playlist, status, api }) {
           Clear All
         </button>
       </div>
+      <form className="playlist-save" onSubmit={(event) => {
+        event.preventDefault();
+        handleSave(name.trim(), false);
+      }}>
+        <label htmlFor="playlist-name">Save queue as</label>
+        <input id="playlist-name" value={name} onChange={event => setName(event.target.value)}
+          placeholder="Playlist name" disabled={!connected || saving} />
+        <button type="submit" disabled={!connected || saving || !name.trim()}>Save new</button>
+        {loadedPlaylist && (
+          <button type="button" disabled={!connected || saving}
+            onClick={() => handleSave(loadedPlaylist, true)}>Update loaded</button>
+        )}
+      </form>
+      {loadedPlaylist && <div className="playlist-loaded">Loaded: {loadedPlaylist} (loading adds to the queue)</div>}
+      {saveError && <div className="playlist-save-error" role="alert">{saveError}</div>}
       
       <div className="playlist-items">
         {playlist.length === 0 ? (

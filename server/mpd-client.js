@@ -134,7 +134,7 @@ export class MPDClient extends EventEmitter {
 
       let commandStr = cmd;
       if (args.length > 0) {
-        const escapedArgs = args.map(arg => `"${String(arg).replace(/"/g, '\\"')}"`);
+        const escapedArgs = args.map(arg => `"${String(arg).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
         commandStr += ' ' + escapedArgs.join(' ');
       }
       commandStr += '\n';
@@ -149,10 +149,10 @@ export class MPDClient extends EventEmitter {
             playlistinfo: ['file']
           }[cmd] || [];
           resolve(this.parseResponse(data, recordKeys));
-          // Re-enter idle mode after command completes
-          if (cmd !== 'idle') {
-            this.startIdleMode();
-          }
+        }
+        // Re-enter idle mode after command completes, including an MPD error.
+        if (cmd !== 'idle') {
+          this.startIdleMode();
         }
       });
 
@@ -229,6 +229,10 @@ export class MPDClient extends EventEmitter {
 
   async loadPlaylist(name) {
     return this.command('load', [name]);
+  }
+
+  async savePlaylist(name, replace = false) {
+    return this.command('save', replace ? [name, 'replace'] : [name]);
   }
 
   async delete(pos) {

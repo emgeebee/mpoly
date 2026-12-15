@@ -233,7 +233,24 @@ app.post('/api/add', async (req, res) => {
 app.post('/api/load-playlist', async (req, res) => {
   try {
     const { name } = req.body;
+    if (typeof name !== 'string' || !name.trim() || /[\r\n]/.test(name)) {
+      return res.status(400).json({ error: 'A valid playlist name is required' });
+    }
     await mpdClient.loadPlaylist(name);
+    res.json({ success: true });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+app.post('/api/save-playlist', async (req, res) => {
+  try {
+    const { name, replace = false } = req.body;
+    if (typeof name !== 'string' || !name.trim() || /[\r\n]/.test(name) ||
+        typeof replace !== 'boolean') {
+      return res.status(400).json({ error: 'A valid playlist name and replace flag are required' });
+    }
+    await mpdClient.savePlaylist(name, replace);
     res.json({ success: true });
   } catch (error) {
     sendError(res, error);
