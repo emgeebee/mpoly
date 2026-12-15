@@ -46,6 +46,11 @@
   display: block;
 }
 
+.codec {
+  display: block;
+  text-transform: lowercase;
+}
+
 .track-info-display {
   flex: 1;
   overflow: hidden;
