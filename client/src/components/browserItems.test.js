@@ -38,3 +38,17 @@ test('keeps similarly named playlists from the same source', () => {
     []
   ), [{ playlist: 'Mix' }, { playlist: 'Mix.m3u' }]);
 });
+
+test('sorts files by disc and track number before falling back to name', () => {
+  deepStrictEqual(prepareBrowserItems([
+    { file: 'disc-2-track-1.flac', title: 'A', disc: '2', track: '1' },
+    { file: 'track-10.flac', title: 'B', disc: '1', track: '10' },
+    { file: 'track-2.flac', title: 'Z', disc: '1', track: '2/10' },
+    { file: 'track-2-alt.flac', title: 'A', disc: '1', track: '2' }
+  ], []), [
+    { file: 'track-2-alt.flac', title: 'A', disc: '1', track: '2' },
+    { file: 'track-2.flac', title: 'Z', disc: '1', track: '2/10' },
+    { file: 'track-10.flac', title: 'B', disc: '1', track: '10' },
+    { file: 'disc-2-track-1.flac', title: 'A', disc: '2', track: '1' }
+  ]);
+});

@@ -37,6 +37,10 @@ function NowPlaying({ currentSong, status, api }) {
   const elapsed = localElapsed;
   const progress = duration > 0 ? (elapsed / duration) * 100 : 0;
   
+  const alacMetadata = [status?.codec, status?.format, status?.audio, status?.decoder,
+    currentSong?.codec, currentSong?.format].filter(Boolean).join(' ');
+  const isAlac = /(^|[^a-z0-9])alac([^a-z0-9]|$)/i.test(alacMetadata) ||
+    /\.alac$/i.test(currentSong?.file || '');
   const bitrate = status?.bitrate || status?.audio?.split(':')[2]?.split('kbps')[0] || '';
   const sampleRate = status?.audio ? Math.round(parseFloat(status.audio.split(':')[0]) / 1000) : '';
 
@@ -70,7 +74,8 @@ function NowPlaying({ currentSong, status, api }) {
           <span className="time-elapsed">{formatTime(elapsed)}</span>
         </div>
         <div className="audio-info">
-          {bitrate && <span className="bitrate">{bitrate} kbps</span>}
+          {isAlac ? <span className="codec">alac</span> :
+            bitrate && <span className="bitrate">{bitrate} kbps</span>}
           {sampleRate && <span className="samplerate">{sampleRate} kHz</span>}
           <span className="channels">stereo</span>
         </div>
