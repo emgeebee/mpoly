@@ -31,15 +31,18 @@ function Controls({ status, api }) {
           ⏮
         </button>
         
-        {isPlaying ? (
-          <button onClick={api.pause} className="control-btn primary" title="Pause">
-            ⏸
-          </button>
-        ) : (
-          <button onClick={() => api.play()} className="control-btn primary" title="Play">
-            ▶
-          </button>
-        )}
+        <button onClick={() => api.play()} className="control-btn primary" title="Play" aria-label="Play">
+          ▶
+        </button>
+        <button
+          onClick={api.pause}
+          className="control-btn"
+          title="Pause"
+          aria-label="Pause"
+          disabled={!isPlaying}
+        >
+          ⏸
+        </button>
         
         <button onClick={api.stop} className="control-btn" title="Stop">
           ⏹
