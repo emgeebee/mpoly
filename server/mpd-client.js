@@ -85,15 +85,14 @@ export class MPDClient extends EventEmitter {
   flushBuffer(error) {
     const callback = this.callbacks.shift();
     if (callback) {
-      const result = error ? null : this.parseResponse(this.buffer);
+      const result = error ? null : this.buffer;
       this.buffer = '';
       callback(error, result);
     }
   }
 
-  parseResponse(buffer) {
+  parseResponse(buffer, recordKeys = []) {
     const lines = buffer.trim().split('\n');
-    const result = {};
     const items = [];
     let currentItem = {};
 
@@ -104,8 +103,7 @@ export class MPDClient extends EventEmitter {
       const key = line.substring(0, colonIndex).toLowerCase();
       const value = line.substring(colonIndex + 2);
 
-      // These fields start a new record in their respective MPD responses.
-      if (['file', 'directory', 'playlist'].includes(key) && Object.keys(currentItem).length > 0) {
+      if (recordKeys.includes(key) && Object.keys(currentItem).length > 0) {
         items.push(currentItem);
         currentItem = {};
       }
@@ -145,7 +143,12 @@ export class MPDClient extends EventEmitter {
         if (err) {
           reject(err);
         } else {
-          resolve(data);
+          const recordKeys = {
+            lsinfo: ['file', 'directory', 'playlist'],
+            listplaylists: ['playlist'],
+            playlistinfo: ['file']
+          }[cmd] || [];
+          resolve(this.parseResponse(data, recordKeys));
           // Re-enter idle mode after command completes
           if (cmd !== 'idle') {
             this.startIdleMode();
@@ -165,7 +168,7 @@ export class MPDClient extends EventEmitter {
       this.isIdle = false;
       if (!err && data) {
         // Parse changed subsystem
-        const subsystem = data.changed || null;
+        const subsystem = this.parseResponse(data).changed || null;
         if (subsystem) {
           this.emit('changed', subsystem);
         }

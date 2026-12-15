@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './Browser.css';
+import { getItemName, prepareBrowserItems } from './browserItems.js';
 
 function Browser({ api, connected }) {
   const [currentPath, setCurrentPath] = useState('');
@@ -9,16 +10,11 @@ function Browser({ api, connected }) {
   const loadPath = async (path) => {
     setLoading(true);
     try {
-      if (path === 'playlists') {
-        const data = await api.fetchPlaylists();
-        setItems(data.playlists || []);
-      } else {
-        const [browseData, playlistData] = await Promise.all([
-          api.browse(path),
-          path ? Promise.resolve({ playlists: [] }) : api.fetchPlaylists()
-        ]);
-        setItems([...(browseData.items || []), ...(playlistData.playlists || [])]);
-      }
+      const [browseData, playlistData] = await Promise.all([
+        api.browse(path),
+        path ? Promise.resolve({ playlists: [] }) : api.fetchPlaylists()
+      ]);
+      setItems(prepareBrowserItems(browseData.items || [], playlistData.playlists || []));
     } catch (error) {
       console.error('Error browsing:', error);
     } finally {
@@ -101,8 +97,7 @@ useEffect(() => {
                   {item.directory ? '📁' : item.playlist ? '📃' : '🎵'}
                 </span>
                 <span className="item-name">
-                  {item.directory ? item.directory.split('/').pop() : item.playlist ||
-                   item.title || item.file?.split('/').pop() || 'Unknown'}
+                  {getItemName(item)}
                 </span>
               </div>
               {item.directory && (

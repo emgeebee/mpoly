@@ -6,7 +6,7 @@ Published as [`@emgeebee/mpoly`](https://www.npmjs.com/package/@emgeebee/mpoly) 
 
 ## Features
 
-- Browse your music library and trigger a library rescan
+- Browse your music library with folders first, then playlists and tracks, alphabetically within each group; trigger a library rescan
 - Playback control: play, pause, stop, next, previous, seek, volume
 - Playlist management: add, remove, clear
 - Real-time updates over WebSocket, with auto-reconnect to MPD
