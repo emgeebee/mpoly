@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './Browser.css';
 import { getItemName, prepareBrowserItems } from './browserItems.js';
 
-function Browser({ api, connected }) {
+function Browser({ api, connected, playlistsRevision }) {
   const [currentPath, setCurrentPath] = useState('');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -40,13 +40,17 @@ function Browser({ api, connected }) {
   };
 
 
-const handleItemClick = (item) => {
+const handleItemClick = async (item) => {
   if (item.directory) {
     setCurrentPath(item.directory);
   } else if (item.file) {
     api.add(item.file);
   } else if (item.playlist) {
-    api.loadPlaylist(item.playlist);
+    try {
+      await api.loadPlaylist(item.playlist);
+    } catch (error) {
+      window.alert(`Could not load playlist: ${error.message}`);
+    }
   }
 };
 
@@ -56,7 +60,7 @@ useEffect(() => {
   } else {
     setItems([]);
   }
-}, [currentPath, connected]);
+}, [currentPath, connected, playlistsRevision]);
 
   return (
     <div className="browser">

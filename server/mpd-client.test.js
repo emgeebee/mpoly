@@ -91,3 +91,43 @@ test('loadPlaylist asks MPD to load the playlist into the current queue', async 
 
   assert.deepEqual(command, ['load', ['Favorites.m3u']]);
 });
+
+test('savePlaylist creates a playlist or explicitly replaces it', async () => {
+  const client = new MPDClient();
+  const commands = [];
+  client.command = async (...args) => commands.push(args);
+
+  await client.savePlaylist('New mix');
+  await client.savePlaylist('Favorites.m3u', true);
+
+  assert.deepEqual(commands, [
+    ['save', ['New mix']],
+    ['save', ['Favorites.m3u', 'replace']]
+  ]);
+});
+
+test('playlist names escape backslashes and quotes in MPD commands', async () => {
+  const client = new MPDClient();
+  const writes = [];
+  client.socket = { write: data => writes.push(data) };
+  client.connected = true;
+
+  const save = client.savePlaylist('a\\"b');
+  client.handleData('OK\n');
+  await save;
+
+  assert.equal(writes[0], 'save "a\\\\\\"b"\n');
+});
+
+test('MPD errors reject save and restore idle notifications', async () => {
+  const client = new MPDClient();
+  const writes = [];
+  client.socket = { write: data => writes.push(data) };
+  client.connected = true;
+
+  const save = client.savePlaylist('Existing');
+  client.handleData('ACK [56@0] {save} Playlist already exists\n');
+
+  await assert.rejects(save, /Playlist already exists/);
+  assert.deepEqual(writes, ['save "Existing"\n', 'idle\n']);
+});

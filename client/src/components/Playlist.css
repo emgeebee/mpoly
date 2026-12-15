@@ -32,6 +32,45 @@
   font-family: 'Courier New', monospace;
 }
 
+.playlist-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+  color: #00cc00;
+  font-size: 0.75rem;
+}
+
+.playlist-save input {
+  flex: 1;
+  min-width: 8rem;
+  color: #00ff00;
+  background: #000;
+  border: 1px solid #5a5a5a;
+  padding: 0.3rem;
+}
+
+.playlist-save button {
+  padding: 0.3rem 0.5rem;
+  color: #00ff00;
+  background: #333;
+  border: 1px solid #5a5a5a;
+}
+
+.playlist-save button:disabled {
+  opacity: 0.45;
+}
+
+.playlist-loaded, .playlist-save-error {
+  font-size: 0.7rem;
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.playlist-loaded { color: #00cc00; }
+.playlist-save-error { color: #ff6666; }
+
 .btn-clear {
   padding: 0.3rem 0.6rem;
   background: linear-gradient(180deg, #660000 0%, #330000 100%);
